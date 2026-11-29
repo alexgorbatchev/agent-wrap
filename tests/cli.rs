@@ -263,3 +263,105 @@ fn embedded_skill_tracks_native_command_tree_and_raw_unix_arguments() {
         assert!(output.starts_with(b"ALERT:"));
     }
 }
+
+#[test]
+fn skill_install_and_existing_completion_work() {
+    let binary = env!("CARGO_BIN_EXE_agent-wrap");
+    let install = std::process::Command::new(binary)
+        .env("AGENT", "0")
+        .args(["skill", "install", "--help"])
+        .output()
+        .unwrap();
+    assert!(
+        install.status.success(),
+        "{}",
+        String::from_utf8_lossy(&install.stderr)
+    );
+    assert!(String::from_utf8(install.stdout).unwrap().contains("<dir>"));
+
+    let fixture = tempfile::tempdir().unwrap();
+    let repo = fixture.path().join("source");
+    let skill = repo.join("skills/agent-wrap");
+    std::fs::create_dir_all(skill.join("references")).unwrap();
+    std::fs::write(skill.join("SKILL.md"), "fixture guide\n").unwrap();
+    std::fs::write(skill.join("references/example"), b"fixture companion").unwrap();
+    let git = |args: &[&str]| {
+        let output = std::process::Command::new("git")
+            .current_dir(&repo)
+            .args([
+                "-c",
+                "user.name=Fixture",
+                "-c",
+                "user.email=fixture@example.com",
+                "-c",
+                "commit.gpgSign=false",
+            ])
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{args:?}: {output:?}");
+    };
+    git(&["init", "--initial-branch=main"]);
+    git(&["add", "."]);
+    git(&["commit", "-m", "Add fixture skill"]);
+
+    let parent = fixture.path().join("nested install");
+    let install = || {
+        std::process::Command::new(binary)
+            .env("AGENT", "0")
+            .env("GIT_ALLOW_PROTOCOL", "file")
+            .env("GIT_CONFIG_COUNT", "1")
+            .env(
+                "GIT_CONFIG_KEY_0",
+                format!("url.{}.insteadOf", repo.display()),
+            )
+            .env(
+                "GIT_CONFIG_VALUE_0",
+                "https://github.com/alexgorbatchev/agent-wrap.git",
+            )
+            .args(["skill", "install"])
+            .arg(&parent)
+            .output()
+            .unwrap()
+    };
+    let installed = install();
+    assert!(installed.status.success(), "{installed:?}");
+    let dest = parent.join("agent-wrap");
+    assert_eq!(
+        installed.stdout,
+        format!("installed: {}\n", dest.display()).as_bytes()
+    );
+    assert_eq!(
+        std::fs::read(dest.join("SKILL.md")).unwrap(),
+        b"fixture guide\n"
+    );
+    assert_eq!(
+        std::fs::read(dest.join("references/example")).unwrap(),
+        b"fixture companion"
+    );
+
+    let collision = install();
+    assert!(!collision.status.success());
+    let diagnostics = [collision.stdout, collision.stderr].concat();
+    assert!(
+        String::from_utf8(diagnostics)
+            .unwrap()
+            .contains("skill destination already exists")
+    );
+
+    let completion = std::process::Command::new(binary)
+        .env("AGENT", "0")
+        .args(["completion", "bash"])
+        .output()
+        .unwrap();
+    assert!(
+        completion.status.success(),
+        "{}",
+        String::from_utf8_lossy(&completion.stderr)
+    );
+    assert!(
+        String::from_utf8(completion.stdout)
+            .unwrap()
+            .contains("complete ")
+    );
+}

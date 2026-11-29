@@ -69,7 +69,7 @@ trunk
 | `--help` | `-h` | `false` | Print help. |
 | `--version` | `-v` | `false` | Print the raw version and newline. |
 
-`agent-wrap completion bash|zsh|fish|powershell` prints shell completion. Each shell command accepts `--no-descriptions` (default `false`). `agent-wrap help [command]` prints command help; `agent-wrap skill` prints the complete embedded reference.
+`agent-wrap completion bash|zsh|fish|powershell` prints shell completion. Each shell command accepts `--no-descriptions` (default `false`). `agent-wrap help [command]` prints command help; `agent-wrap skill` prints the complete embedded reference. `agent-wrap skill install <dir>` uses Git to fetch the skill and its companion files into `<dir>/agent-wrap`.
 
 Harness storage follows `CLAUDE_SESSIONS_DIR`, `CLAUDE_PROJECTS_DIR`, `CLAUDE_CONFIG_DIR`, `PI_SESSIONS_DIR`, `PI_CODING_AGENT_DIR`, `CODEX_SESSIONS_DIR`, `CODEX_HOME`, `OPENCODE_DB_PATH`, `XDG_DATA_HOME`, `AGY_SESSIONS_DIR`, and `GEMINI_HOME`. The skill describes precedence and runtime files.
 

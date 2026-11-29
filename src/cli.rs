@@ -11,6 +11,7 @@ use std::{
 pub const SKILL: &str = include_str!("../skills/agent-wrap/SKILL.md");
 pub fn help_options() -> HelpOptions {
     HelpOptions {
+        disable_completion: true,
         skill: Some(
             cli_command_kit::SkillSource::new("alexgorbatchev/agent-wrap", "main")
                 .expect("the fixed skill source names a GitHub repository"),
@@ -146,7 +147,15 @@ pub fn run(
         return Ok(0);
     }
     if matches.subcommand_name() == Some("skill") {
-        output.write_all(SKILL.as_bytes())?;
+        if matches
+            .subcommand_matches("skill")
+            .and_then(|skill| skill.subcommand_name())
+            == Some("install")
+        {
+            cli_command_kit::write_skill(&root, &matches, &help_options(), &mut &mut *output)?;
+        } else {
+            output.write_all(SKILL.as_bytes())?;
+        }
         return Ok(0);
     }
     if let Some(("completion", matches)) = matches.subcommand() {

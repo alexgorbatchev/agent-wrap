@@ -4,9 +4,13 @@ description: Use when operating the agent-wrap CLI.
 author: alexgorbatchev
 metadata:
   created_on: 2026-10-02 22:26
-  last_modified: 2026-11-25 07:17
+  last_modified: 2026-11-29 10:02
   status: current
 ---
+
+## Install the skill
+
+Run `agent-wrap skill install <dir>` to fetch the configured skill and its companion files using Git. It creates missing parent directories, rejects an existing `<dir>/agent-wrap`, and prints `installed: <path>` on success. Run `agent-wrap help skill install` for argument help.
 
 ## Execution rules
 

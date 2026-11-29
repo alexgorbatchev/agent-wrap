@@ -36,7 +36,7 @@ Interactive agent terminal with a three-row project header. Parent instructions 
 
 ## Documentation and verification
 
-- `skills/agent-wrap/SKILL.md` is the canonical operational guide and is embedded verbatim by `agent-wrap skill`, preserving this project's source contract. Update it in the same change as any command, argument, flag, default, environment, output, exit, or side-effect change; update `last_modified` and keep the live command-tree drift test passing.
+- `skills/agent-wrap/SKILL.md` is the canonical operational guide and is embedded verbatim by `agent-wrap skill`, preserving this project's source contract. `agent-wrap skill install <dir>` uses Git at invocation time to install the guide and companions into `<dir>/agent-wrap`. Update the guide in the same change as any command, argument, flag, default, environment, output, exit, or side-effect change; update `last_modified` and keep the live command-tree drift test passing.
 - Any code change affecting runtime results requires a corresponding test change and at least 90% line and function coverage. `just coverage` measures first-party Rust source and excludes scripts and vendored dependencies. Use real processes, PTYs and filesystem fixtures for lifecycle and ownership behavior. Temporarily disable the implementation, verify the behavioral test fails, restore it, and rerun checks.
 - Use the `termctrl` skill for interactive terminal smoke checks. Retain accepted screenshots under `.state/ui-evidence/`. Verify native macOS runtime behavior by running on macOS.
 - Keep standing rules here; keep progress and test-run history in `.tmp/` or conversation. Never publish releases, tags, packages, or production deployments without explicit authorization.
