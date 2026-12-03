@@ -1,6 +1,6 @@
 ---
 created_on: 2026-10-14 10:04
-last_modified: 2026-10-14 10:04
+last_modified: 2026-12-03 15:58
 status: current
 ---
 
@@ -38,6 +38,6 @@ Interactive agent terminal with a three-row project header. Parent instructions 
 
 - `skills/agent-wrap/SKILL.md` is the canonical operational guide and is embedded verbatim by `agent-wrap skill`, preserving this project's source contract. `agent-wrap skill install <dir>` uses Git at invocation time to install the guide and companions into `<dir>/agent-wrap`. Update the guide in the same change as any command, argument, flag, default, environment, output, exit, or side-effect change; update `last_modified` and keep the live command-tree drift test passing.
 - Any code change affecting runtime results requires a corresponding test change and at least 90% line and function coverage. `just coverage` measures first-party Rust source and excludes scripts and vendored dependencies. Use real processes, PTYs and filesystem fixtures for lifecycle and ownership behavior. Temporarily disable the implementation, verify the behavioral test fails, restore it, and rerun checks.
-- Use the `termctrl` skill for interactive terminal smoke checks. Retain accepted screenshots under `.state/ui-evidence/`. Verify native macOS runtime behavior by running on macOS.
+- Use `termctrl` to drive interactive smoke checks. Capture the visible terminal window with `agent-snip` at matching terminal dimensions, compare the before and after PNGs with `agent-snip image diff`, and retain accepted screenshots under `.state/ui-evidence/`. Verify native macOS runtime behavior by running on macOS.
 - Keep standing rules here; keep progress and test-run history in `.tmp/` or conversation. Never publish releases, tags, packages, or production deployments without explicit authorization.
 - Keep CI disabled until explicitly authorized to enable it. Run `just check` locally and require independent review before integrating ticket changes.
